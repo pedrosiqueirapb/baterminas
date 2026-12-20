@@ -1,0 +1,53 @@
+# Segredos e credenciais (nunca indexar)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*.cer
+*.p12
+*.pfx
+*.jks
+id_rsa*
+*secret*
+*credential*
+*.token
+
+# Backups, dumps, exportações, logs e uploads
+*.backup
+*.bak
+*.orig
+*.tmp
+*.dump
+*.sql.gz
+*.csv
+*.log
+logs/
+uploads/
+shots/
+
+# Dependências e arquivos gerados
+node_modules/
+.next/
+out/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+package-lock.json
+
+# Binários e documentos pesados (fora do escopo da primeira execução)
+*.pdf
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.avif
+*.ico
+*.mp4
+docs/security-audit/
+
+# Saída do próprio Graphify
+graphify-out/
