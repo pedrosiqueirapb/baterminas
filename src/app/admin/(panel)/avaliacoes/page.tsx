@@ -53,7 +53,7 @@ export default async function ReviewsPage() {
       <ul className="mt-8 space-y-4">
         {reviews.map((r) => (
           <li key={r.id} className="card p-5">
-            <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-col gap-4">
               <div className="min-w-0">
                 <h2 className="font-display text-lg font-semibold">{r.author_name}</h2>
                 <Stars value={r.rating} className="h-4 w-4" />

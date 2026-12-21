@@ -3,7 +3,7 @@ import { Carousel } from "@/components/public/carousel";
 import { ExpandableList } from "@/components/public/expandable-list";
 import { BadgeCheck, Banknote, Clock, MapPin, Phone, Truck, Zap } from "lucide-react";
 import { Stars } from "@/components/ui/stars";
-import { InstagramIcon, WhatsappIcon } from "@/components/ui/brand-icons";
+import { GoogleIcon, InstagramIcon, WhatsappIcon } from "@/components/ui/brand-icons";
 import { formatWhatsapp, whatsappUrl } from "@/lib/whatsapp";
 import { publicImageUrl } from "@/services/content";
 import type { Brand, Category, GoogleReview, SiteSettings } from "@/types/content";
@@ -182,7 +182,7 @@ export function Reviews({ items, rating, s }: { items: GoogleReview[]; rating: n
       <div className="container-page">
         <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <span className="eyebrow">Avaliações no Google</span>
+            <span className="eyebrow inline-flex items-center gap-2"><GoogleIcon className="h-5 w-5" /> Avaliações no Google</span>
             <h2 id="t-avaliacoes" className="section-title max-w-2xl">O que os clientes dizem sobre a loja</h2>
           </div>
           {rating !== null && (
