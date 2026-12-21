@@ -144,3 +144,14 @@ describe("avaliações do Google cadastradas no painel", () => {
   });
   it.each(["0", "5,1", "6", "4,85", "muito bom"])("rejeita nota geral %s", (v) => expect(googleRatingSchema.safeParse(v).success).toBe(false));
 });
+
+describe("nome próprio da marca nos demais campos", () => {
+  const base = { whatsapp_message: "", active: true };
+  it("aceita o nome da marca em maiúscula na descrição e no texto alternativo", () => {
+    const r = brandSchema.safeParse({ ...base, name: "Bosch", description: "Baterias Bosch para carros.", image_alt: "Bateria da marca Bosch" });
+    expect(r.success).toBe(true);
+  });
+  it("continua rejeitando outras palavras em maiúscula", () => {
+    expect(brandSchema.safeParse({ ...base, name: "Bosch", description: "Baterias Bosch Para Carros", image_alt: "" }).success).toBe(false);
+  });
+});

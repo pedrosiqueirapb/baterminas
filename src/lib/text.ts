@@ -9,25 +9,30 @@ export const PROTECTED_TERMS = [
 
 const PROTECTED = new Set(PROTECTED_TERMS.map((t) => t.toLowerCase()));
 
-function isExempt(word: string): boolean {
+function isExempt(word: string, extra: Set<string>): boolean {
   const trimmed = word.replace(/^[^\p{L}\d]+|[^\p{L}\d.]+$/gu, "");
   if (!trimmed) return true;
   if (/^https?:\/\//i.test(trimmed) || /@|\d/.test(trimmed)) return true;
   const noDot = trimmed.replace(/\.+$/, "");
   const lower = trimmed.toLowerCase();
   if (PROTECTED.has(lower) || PROTECTED.has(noDot.toLowerCase())) return true;
+  if (extra.has(lower) || extra.has(noDot.toLowerCase())) return true;
   if (noDot.length >= 2 && noDot === noDot.toUpperCase() && noDot.length <= 6) return true;
   return false;
 }
 
-/** Retorna true se o texto respeita o padrão de capitalização. */
-export function followsSentenceCase(text: string): boolean {
+/**
+ * Retorna true se o texto respeita o padrão de capitalização.
+ * `extraTerms` são nomes próprios informados pelo próprio usuário (ex.: o nome da marca que está sendo cadastrada).
+ */
+export function followsSentenceCase(text: string, extraTerms: string[] = []): boolean {
+  const extra = new Set(extraTerms.flatMap((t) => t.split(/\s+/)).map((t) => t.replace(/^[^\p{L}\d]+|[^\p{L}\d.]+$/gu, "").toLowerCase()).filter(Boolean));
   const sentences = text.trim().split(/(?<=[.!?])\s+/);
   for (const sentence of sentences) {
     const words = sentence.split(/\s+/).filter(Boolean);
     for (let i = 1; i < words.length; i++) {
       const w = words[i];
-      if (isExempt(w)) continue;
+      if (isExempt(w, extra)) continue;
       const first = w.replace(/^[^\p{L}]+/u, "")[0];
       if (first && first === first.toUpperCase() && first !== first.toLowerCase()) return false;
     }

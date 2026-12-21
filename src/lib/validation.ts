@@ -69,21 +69,41 @@ export const settingsSchema = z.object({
   seo_description: plain(170, 1),
 });
 
-export const brandSchema = z.object({
-  name: plain(60, 1),
-  description: text(300),
-  image_alt: text(200),
-  whatsapp_message: plain(200),
-  active: z.boolean(),
-});
+/** O nome digitado pelo usuário (marca ou categoria) é nome próprio e pode aparecer em maiúscula nos demais campos. */
+function allowOwnName<T extends z.ZodObject<z.ZodRawShape>>(schema: T, nameField: string, fields: string[]) {
+  return schema.superRefine((v, ctx) => {
+    const rec = v as Record<string, unknown>;
+    const name = String(rec[nameField] ?? "");
+    for (const f of fields) {
+      const value = String(rec[f] ?? "");
+      if (value && !followsSentenceCase(value, [name])) ctx.addIssue({ code: "custom", path: [f], message: CAPITALIZATION_MESSAGE });
+    }
+  });
+}
 
-export const categorySchema = z.object({
-  title: text(80, 1),
-  description: text(300),
-  image_alt: text(200),
-  whatsapp_message: plain(200),
-  published: z.boolean(),
-});
+export const brandSchema = allowOwnName(
+  z.object({
+    name: plain(60, 1),
+    description: plain(300),
+    image_alt: plain(200),
+    whatsapp_message: plain(200),
+    active: z.boolean(),
+  }),
+  "name",
+  ["description", "image_alt"],
+);
+
+export const categorySchema = allowOwnName(
+  z.object({
+    title: text(80, 1),
+    description: plain(300),
+    image_alt: plain(200),
+    whatsapp_message: plain(200),
+    published: z.boolean(),
+  }),
+  "title",
+  ["description", "image_alt"],
+);
 
 /** Avaliações são transcritas do Google: sem a regra de capitalização aplicada aos textos do site. */
 export const reviewSchema = z.object({
