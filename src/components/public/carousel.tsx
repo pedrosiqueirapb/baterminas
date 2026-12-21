@@ -7,7 +7,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
  * Carrossel circular: setas rolam um cartão por vez e, no fim, voltam ao início (e vice-versa).
  * As setas só aparecem quando os cartões não cabem na tela.
  */
-export function Carousel({ label, children, dark = false }: { label: string; children: React.ReactNode; dark?: boolean }) {
+export function Carousel({ label, children, dark = false, alwaysArrows = false }: { label: string; children: React.ReactNode; dark?: boolean; alwaysArrows?: boolean }) {
   const track = useRef<HTMLUListElement>(null);
   const [overflow, setOverflow] = useState(false);
 
@@ -51,7 +51,7 @@ export function Carousel({ label, children, dark = false }: { label: string; chi
       >
         {children}
       </ul>
-      {overflow && (
+      {(overflow || alwaysArrows) && (
         <div className="mt-6 flex justify-center gap-3">
           <button type="button" onClick={() => go(-1)} aria-label="Anterior" className={`flex h-12 w-12 items-center justify-center rounded-full border transition-colors ${arrow}`}>
             <ChevronLeft aria-hidden="true" className="h-6 w-6" />

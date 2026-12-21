@@ -168,7 +168,7 @@ export function Brands({ items, s }: { items: Brand[]; s: SiteSettings }) {
             ))}
           </Carousel>
         </div>
-        <p className="mt-6 text-sm text-white/60">Imagens ilustrativas, sem representar produtos ou embalagens específicas.</p>
+        <p className="mt-6 text-sm text-white/60">Imagens ilustrativas, sem representar produtos específicos.</p>
       </div>
     </section>
   );
@@ -198,7 +198,7 @@ export function Reviews({ items, rating, s }: { items: GoogleReview[]; rating: n
         </div>
         {items.length > 0 && (
           <div className="mt-10">
-            <Carousel label="Avaliações de clientes no Google">
+            <Carousel label="Avaliações de clientes no Google" alwaysArrows>
               {items.map((r) => (
                 <li key={r.id} className="card flex w-[85%] shrink-0 snap-start flex-col p-6 sm:w-[calc(50%-10px)] lg:w-[calc(33.333%-14px)]">
                   <Stars value={r.rating} />

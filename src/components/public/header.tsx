@@ -4,10 +4,11 @@ import { WhatsappIcon } from "@/components/ui/brand-icons";
 import { whatsappUrl } from "@/lib/whatsapp";
 import type { SiteSettings } from "@/types/content";
 
-export function Header({ settings }: { settings: SiteSettings }) {
+export function Header({ settings, showReviews = false }: { settings: SiteSettings; showReviews?: boolean }) {
   const items: NavItem[] = [
     { href: "/#baterias", label: "Baterias" },
     { href: "/#marcas", label: "Marcas" },
+    ...(showReviews ? [{ href: "/#avaliacoes", label: "Avaliações" }] : []),
     { href: "/#contato", label: "Localização e contato" },
   ];
   const wa = whatsappUrl(settings.whatsapp);

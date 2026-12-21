@@ -23,7 +23,7 @@ export default async function HomePage() {
   const { settings, brands, categories, reviews, googleRating } = await getContentSafe();
   return (
     <>
-      <Header settings={settings} />
+      <Header settings={settings} showReviews={reviews.length > 0} />
       <main id="conteudo">
         <Hero s={settings} />
         <DeliveryBanner s={settings} />
