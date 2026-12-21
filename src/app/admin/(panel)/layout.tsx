@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { LayoutDashboard, Settings, Tag, Layers, ImageIcon, ExternalLink, LogOut } from "lucide-react";
+import { LayoutDashboard, Settings, Tag, Layers, ImageIcon, ExternalLink, LogOut, Star } from "lucide-react";
 import { signOut } from "@/app/admin/actions/auth";
 import { ToastProvider } from "@/components/admin/toast";
 import { Logo } from "@/components/public/logo";
@@ -13,6 +13,7 @@ const NAV = [
   { href: "/admin/configuracoes", label: "Configurações", icon: Settings },
   { href: "/admin/marcas", label: "Marcas", icon: Tag },
   { href: "/admin/categorias", label: "Categorias", icon: Layers },
+  { href: "/admin/avaliacoes", label: "Avaliações", icon: Star },
   { href: "/admin/imagens", label: "Imagens", icon: ImageIcon },
 ];
 

@@ -85,6 +85,23 @@ export const categorySchema = z.object({
   published: z.boolean(),
 });
 
+/** Avaliações são transcritas do Google: sem a regra de capitalização aplicada aos textos do site. */
+export const reviewSchema = z.object({
+  author_name: plain(60, 1),
+  body: plain(500, 1),
+  rating: z.coerce.number().int("Escolha de 1 a 5 estrelas.").min(1, "Escolha de 1 a 5 estrelas.").max(5, "Escolha de 1 a 5 estrelas."),
+  published: z.boolean(),
+});
+
+/** Nota geral (1,0 a 5,0). Vazio = não exibir. */
+export const googleRatingSchema = z
+  .string()
+  .trim()
+  .transform((v) => v.replace(",", "."))
+  .refine((v) => v === "" || /^\d(\.\d)?$/.test(v), "Use um valor como 4,8.")
+  .transform((v) => (v === "" ? null : Number(v)))
+  .refine((v) => v === null || (v >= 1 && v <= 5), "A nota deve estar entre 1 e 5.");
+
 export const uuidSchema = z.string().uuid();
 
 export const IMAGE_RULES = {

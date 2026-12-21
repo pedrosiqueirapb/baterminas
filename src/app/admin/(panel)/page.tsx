@@ -2,14 +2,16 @@ import { requireAdmin } from "@/lib/auth";
 
 export default async function AdminHome() {
   const { supabase } = await requireAdmin();
-  const [b, c] = await Promise.all([
+  const [b, c, r] = await Promise.all([
     supabase.from("battery_brands").select("id", { count: "exact", head: true }),
     supabase.from("battery_categories").select("id", { count: "exact", head: true }),
+    supabase.from("google_reviews").select("id", { count: "exact", head: true }),
   ]);
   const cards = [
     { href: "/admin/configuracoes", title: "Configurações", text: "Contatos, endereço, horários, textos e SEO." },
     { href: "/admin/marcas", title: "Marcas", text: `${b.count ?? 0} cadastradas. Criar, editar, ordenar e ativar.` },
     { href: "/admin/categorias", title: "Categorias", text: `${c.count ?? 0} cadastradas. Textos, imagens e ordem.` },
+    { href: "/admin/avaliacoes", title: "Avaliações", text: `${r.count ?? 0} cadastradas. Avaliações do Google e nota geral.` },
     { href: "/admin/imagens", title: "Imagens", text: "Logo, imagem principal e imagem da seção sobre." },
   ];
   return (

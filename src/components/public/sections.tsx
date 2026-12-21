@@ -2,10 +2,11 @@ import Image from "next/image";
 import { Carousel } from "@/components/public/carousel";
 import { ExpandableList } from "@/components/public/expandable-list";
 import { BadgeCheck, Banknote, Clock, MapPin, Phone, Truck, Zap } from "lucide-react";
+import { Stars } from "@/components/ui/stars";
 import { InstagramIcon, WhatsappIcon } from "@/components/ui/brand-icons";
 import { formatWhatsapp, whatsappUrl } from "@/lib/whatsapp";
 import { publicImageUrl } from "@/services/content";
-import type { Brand, Category, SiteSettings } from "@/types/content";
+import type { Brand, Category, GoogleReview, SiteSettings } from "@/types/content";
 
 const CATEGORY_DEFAULTS: Record<string, string> = {
   carros: "/images/categoria-carros.webp",
@@ -47,11 +48,33 @@ export function Hero({ s }: { s: SiteSettings }) {
   );
 }
 
-const FEATURES = [
+/** Destaque logo abaixo do hero: benefício que decide a compra. */
+export function DeliveryBanner({ s }: { s: SiteSettings }) {
+  return (
+    <section aria-labelledby="entrega-gratis" className="on-dark bg-brand text-ink">
+      <div className="container-page flex flex-col gap-4 py-6 sm:flex-row sm:items-center sm:justify-between sm:py-7">
+        <div className="flex items-center gap-4">
+          <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-ink text-brand">
+            <Truck aria-hidden="true" className="h-7 w-7" />
+          </span>
+          <div>
+            <h2 id="entrega-gratis" className="font-display text-2xl font-bold tracking-tight sm:text-3xl">Entrega e instalação grátis</h2>
+            <p className="mt-1 text-[0.95rem] text-ink/80 sm:text-base">Levamos e instalamos a sua bateria sem custo em toda {s.city}.</p>
+          </div>
+        </div>
+        <a href={whatsappUrl(s.whatsapp)} {...ext} className="btn btn-dark w-full shrink-0 sm:w-auto">
+          <WhatsappIcon /> Pedir pelo WhatsApp
+        </a>
+      </div>
+    </section>
+  );
+}
+
+const FEATURES: { icon: typeof Zap; title: string; text: string; highlight?: string }[] = [
   { icon: Zap, title: "Atendimento ágil", text: "Conte com uma equipe preparada para ajudar você a encontrar a bateria ideal." },
   { icon: BadgeCheck, title: "Marcas de qualidade", text: "Trabalhamos com marcas reconhecidas no mercado de baterias." },
-  { icon: Truck, title: "Entrega em Uberlândia", text: "Receba sua bateria com praticidade em toda Uberlândia." },
-  { icon: Banknote, title: "Pagamento facilitado", text: "Pague em dinheiro, PIX ou cartões de crédito e débito." },
+  { icon: Truck, title: "Entrega e instalação grátis", text: "Receba e instale sua bateria sem pagar nada a mais." },
+  { icon: Banknote, title: "Pagamento facilitado", text: "Pague em dinheiro, PIX ou cartões de crédito e débito.", highlight: "Parcelamos em até 10x sem juros no cartão de crédito." },
 ];
 
 export function Features() {
@@ -60,13 +83,14 @@ export function Features() {
       <div className="container-page">
         <h2 id="diferenciais" className="sr-only">Diferenciais da Baterminas</h2>
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {FEATURES.map(({ icon: Icon, title, text }) => (
+          {FEATURES.map(({ icon: Icon, title, text, highlight }) => (
             <li key={title} className="card p-6">
               <span className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-brand/15 text-ink">
                 <Icon aria-hidden="true" className="h-6 w-6" />
               </span>
               <h3 className="font-display text-lg font-semibold">{title}</h3>
               <p className="mt-2 text-[0.95rem] text-muted">{text}</p>
+              {highlight && <p className="mt-3 rounded-lg bg-brand/20 px-3 py-2 text-[0.95rem] font-semibold text-ink">{highlight}</p>}
             </li>
           ))}
         </ul>
@@ -145,6 +169,46 @@ export function Brands({ items, s }: { items: Brand[]; s: SiteSettings }) {
           </Carousel>
         </div>
         <p className="mt-6 text-sm text-white/60">Imagens ilustrativas, sem representar produtos ou embalagens específicas.</p>
+      </div>
+    </section>
+  );
+}
+
+/** Avaliações cadastradas pelo administrador (não são buscadas do Google). Some se não houver nada a mostrar. */
+export function Reviews({ items, rating, s }: { items: GoogleReview[]; rating: number | null; s: SiteSettings }) {
+  if (items.length === 0 && rating === null) return null;
+  return (
+    <section id="avaliacoes" aria-labelledby="t-avaliacoes" className="bg-white py-16 sm:py-24">
+      <div className="container-page">
+        <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <span className="eyebrow">Avaliações no Google</span>
+            <h2 id="t-avaliacoes" className="section-title max-w-2xl">O que os clientes dizem sobre a loja</h2>
+          </div>
+          {rating !== null && (
+            <div className="flex flex-col items-start gap-2 sm:items-end">
+              <Stars value={rating} className="h-8 w-8" />
+              {s.google_profile_url && (
+                <a href={s.google_profile_url} {...ext} className="text-sm font-semibold underline underline-offset-4 hover:text-brand-dark">
+                  Ver a loja no Google
+                </a>
+              )}
+            </div>
+          )}
+        </div>
+        {items.length > 0 && (
+          <div className="mt-10">
+            <Carousel label="Avaliações de clientes no Google">
+              {items.map((r) => (
+                <li key={r.id} className="card flex w-[85%] shrink-0 snap-start flex-col p-6 sm:w-[calc(50%-10px)] lg:w-[calc(33.333%-14px)]">
+                  <Stars value={r.rating} />
+                  <blockquote className="mt-4 flex-1 text-[0.95rem] text-ink/85">{r.body}</blockquote>
+                  <p className="mt-5 font-display font-semibold">{r.author_name}</p>
+                </li>
+              ))}
+            </Carousel>
+          </div>
+        )}
       </div>
     </section>
   );

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { followsSentenceCase } from "@/lib/text";
 import { formatWhatsapp, mapsUrl, normalizeWhatsapp, whatsappMessage, whatsappUrl } from "@/lib/whatsapp";
-import { brandSchema, settingsSchema, sniffImageType } from "@/lib/validation";
+import { brandSchema, googleRatingSchema, reviewSchema, settingsSchema, sniffImageType } from "@/lib/validation";
 import { jsonLd, websiteJsonLd } from "@/lib/seo";
 import { FALLBACK_SETTINGS } from "@/lib/constants";
 import { collectHours } from "@/lib/hours";
@@ -125,4 +125,22 @@ describe("seo: dados estruturados com marcas e categorias", () => {
     expect(j.hasOfferCatalog).toBeUndefined();
     expect(websiteJsonLd({ ...FALLBACK_SETTINGS, business_name: "A</script>B" })).not.toContain("</script>");
   });
+});
+
+describe("avaliações do Google cadastradas no painel", () => {
+  const ok = { author_name: "Maria", body: "Ótimo atendimento!", rating: "5", published: true };
+  it("aceita avaliação válida e converte as estrelas", () => {
+    const r = reviewSchema.safeParse(ok);
+    expect(r.success && r.data.rating).toBe(5);
+  });
+  it.each(["0", "6", "2.5", "abc", ""])("rejeita %s estrelas", (rating) => expect(reviewSchema.safeParse({ ...ok, rating }).success).toBe(false));
+  it("exige nome e descrição", () => {
+    expect(reviewSchema.safeParse({ ...ok, author_name: "" }).success).toBe(false);
+    expect(reviewSchema.safeParse({ ...ok, body: "" }).success).toBe(false);
+  });
+  it.each([["4,8", 4.8], ["4.8", 4.8], ["5", 5], [" 1 ", 1], ["", null]])("nota geral %s", (v, expected) => {
+    const r = googleRatingSchema.safeParse(v);
+    expect(r.success && r.data).toBe(expected);
+  });
+  it.each(["0", "5,1", "6", "4,85", "muito bom"])("rejeita nota geral %s", (v) => expect(googleRatingSchema.safeParse(v).success).toBe(false));
 });

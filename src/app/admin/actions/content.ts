@@ -5,7 +5,7 @@ import { revalidatePath, revalidateTag } from "next/cache";
 import { logAdminAction, requireAdmin } from "@/lib/auth";
 import { collectHours } from "@/lib/hours";
 import {
-  IMAGE_RULES, brandSchema, categorySchema, settingsSchema, sniffImageType, uuidSchema,
+  IMAGE_RULES, brandSchema, categorySchema, googleRatingSchema, reviewSchema, settingsSchema, sniffImageType, uuidSchema,
 } from "@/lib/validation";
 import { CONTENT_TAG } from "@/services/content";
 import type { ActionResult } from "@/types/content";
@@ -160,7 +160,7 @@ export async function deleteBrand(_: ActionResult | undefined, fd: FormData): Pr
   return { ok: true, message: "Marca excluída." };
 }
 
-async function reorder(table: "battery_brands" | "battery_categories", id: string, dir: "up" | "down") {
+async function reorder(table: "battery_brands" | "battery_categories" | "google_reviews", id: string, dir: "up" | "down") {
   const admin = await requireAdmin();
   if (!uuidSchema.safeParse(id).success || (dir !== "up" && dir !== "down")) return { ok: false, message: "Pedido inválido." } as ActionResult;
   const { data } = await admin.supabase.from(table).select("id").order("sort_order").order("created_at");
@@ -180,6 +180,52 @@ async function reorder(table: "battery_brands" | "battery_categories", id: strin
 
 export async function moveBrand(_: ActionResult | undefined, fd: FormData) { return reorder("battery_brands", str(fd, "id"), str(fd, "dir") as "up" | "down"); }
 export async function moveCategory(_: ActionResult | undefined, fd: FormData) { return reorder("battery_categories", str(fd, "id"), str(fd, "dir") as "up" | "down"); }
+export async function moveReview(_: ActionResult | undefined, fd: FormData) { return reorder("google_reviews", str(fd, "id"), str(fd, "dir") as "up" | "down"); }
+
+/* ---------- Avaliações do Google (cadastradas manualmente) ---------- */
+export async function saveGoogleRating(_: ActionResult | undefined, fd: FormData): Promise<ActionResult> {
+  const admin = await requireAdmin();
+  const parsed = googleRatingSchema.safeParse(str(fd, "google_rating"));
+  if (!parsed.success) return { ok: false, message: "Corrija os campos destacados.", fieldErrors: { google_rating: parsed.error.issues[0]?.message ?? "Valor inválido." } };
+  const { data: rows, error } = await admin.supabase.from("site_settings").update({ google_rating: parsed.data }).eq("id", 1).select("id");
+  if (error || !rows?.length) return dbError();
+  await logAdminAction(admin.supabase, admin.user.id, "update", "site_settings", "google_rating");
+  publish();
+  return { ok: true, message: parsed.data === null ? "Nota geral removida do site." : "Nota geral publicada." };
+}
+
+export async function saveReview(_: ActionResult | undefined, fd: FormData): Promise<ActionResult> {
+  const admin = await requireAdmin();
+  const id = str(fd, "id");
+  if (id && !uuidSchema.safeParse(id).success) return { ok: false, message: "Identificador inválido." };
+  const parsed = reviewSchema.safeParse({
+    author_name: str(fd, "author_name"), body: str(fd, "body"), rating: str(fd, "rating"), published: bool(fd, "published"),
+  });
+  if (!parsed.success) return fail(parsed.error);
+  if (id) {
+    const { data: rows, error } = await admin.supabase.from("google_reviews").update(parsed.data).eq("id", id).select("id");
+    if (error || !rows?.length) return dbError();
+    await logAdminAction(admin.supabase, admin.user.id, "update", "google_reviews", id);
+  } else {
+    const { data: last } = await admin.supabase.from("google_reviews").select("sort_order").order("sort_order", { ascending: false }).limit(1).maybeSingle();
+    const { data, error } = await admin.supabase.from("google_reviews").insert({ ...parsed.data, sort_order: (last?.sort_order ?? -1) + 1 }).select("id").single();
+    if (error) return dbError();
+    await logAdminAction(admin.supabase, admin.user.id, "create", "google_reviews", data.id);
+  }
+  publish();
+  return { ok: true, message: id ? "Avaliação atualizada." : "Avaliação criada." };
+}
+
+export async function deleteReview(_: ActionResult | undefined, fd: FormData): Promise<ActionResult> {
+  const admin = await requireAdmin();
+  const id = str(fd, "id");
+  if (!uuidSchema.safeParse(id).success) return { ok: false, message: "Identificador inválido." };
+  const { data: rows, error } = await admin.supabase.from("google_reviews").delete().eq("id", id).select("id");
+  if (error || !rows?.length) return deleteError();
+  await logAdminAction(admin.supabase, admin.user.id, "delete", "google_reviews", id);
+  publish();
+  return { ok: true, message: "Avaliação excluída." };
+}
 
 /* ---------- Categorias ---------- */
 export async function saveCategory(_: ActionResult | undefined, fd: FormData): Promise<ActionResult> {

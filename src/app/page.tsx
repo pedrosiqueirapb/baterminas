@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Footer, FloatingWhatsapp } from "@/components/public/footer";
 import { Header } from "@/components/public/header";
-import { About, Brands, Categories, Cta, Features, Hero, Location } from "@/components/public/sections";
+import { About, Brands, Categories, Cta, DeliveryBanner, Features, Hero, Location, Reviews } from "@/components/public/sections";
 import { jsonLd, websiteJsonLd } from "@/lib/seo";
 import { getContentSafe } from "@/services/content";
 
@@ -20,15 +20,17 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function HomePage() {
-  const { settings, brands, categories } = await getContentSafe();
+  const { settings, brands, categories, reviews, googleRating } = await getContentSafe();
   return (
     <>
       <Header settings={settings} />
       <main id="conteudo">
         <Hero s={settings} />
+        <DeliveryBanner s={settings} />
         <Features />
         <Categories items={categories} s={settings} />
         <Brands items={brands} s={settings} />
+        <Reviews items={reviews} rating={googleRating} s={settings} />
         <About s={settings} />
         <Cta s={settings} />
         <Location s={settings} />

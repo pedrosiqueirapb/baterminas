@@ -53,4 +53,13 @@ export type Category = {
   published: boolean;
 };
 
+export type GoogleReview = {
+  id: string;
+  author_name: string;
+  body: string;
+  rating: number;
+  sort_order: number;
+  published: boolean;
+};
+
 export type ActionResult = { ok: true; message: string } | { ok: false; message: string; fieldErrors?: Record<string, string> };
