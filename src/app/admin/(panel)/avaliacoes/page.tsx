@@ -37,13 +37,13 @@ export default async function ReviewsPage() {
   return (
     <>
       <h1 className="section-title">Avaliações do Google</h1>
-      <p className="mt-2 text-muted">Cadastre aqui as avaliações que aparecem no site. Elas não são buscadas do Google automaticamente.</p>
+      <p className="mt-2 text-muted">Cadastre aqui as avaliações que aparecem no site.</p>
 
       <section aria-labelledby="nota" className="card mt-8 p-6">
         <h2 id="nota" className="font-display text-xl font-semibold">Nota geral da loja</h2>
-        <p className="mt-1 text-sm text-muted">Informe a nota que aparece no Google (de 1 a 5, por exemplo 4,8). No site ela é mostrada em estrelas. Deixe vazio para não exibir.</p>
+        <p className="mt-1 text-sm text-muted">Informe a nota que aparece no Google (de 1 a 5, por exemplo 4,8). Deixe vazio para não exibir.</p>
         {ratingValue !== null && <div className="mt-3"><Stars value={ratingValue} /></div>}
-        <AdminForm action={saveGoogleRating} className="mt-4 flex flex-wrap items-end gap-4">
+        <AdminForm action={saveGoogleRating} className="mt-4 space-y-4">
           <Field label="Nota geral" name="google_rating" hint="Use ponto ou vírgula, com uma casa decimal.">
             <input id="google_rating" name="google_rating" inputMode="decimal" defaultValue={ratingValue === null ? "" : String(ratingValue).replace(".", ",")} className="field max-w-40" />
           </Field>
